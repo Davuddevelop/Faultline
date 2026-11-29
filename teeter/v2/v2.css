@@ -1,0 +1,59 @@
+/* Teeter v2: the landing page reworked with the apple-design skill (fluid,
+   interruptible, spring-driven interaction; materials; reduced-motion,
+   reduced-transparency and contrast fallbacks). Loaded after ../css/site.css,
+   which it overrides; nothing here changes what the page says or shows.
+   Still no colour: graphite and vellum only (brand TT-000 onward). */
+
+/* ── 1. springs, not cubic-beziers ──────────────────────────
+   Critically damped (damping 1.0, no overshoot): x(t) = 1 - (1 + wt)e^-wt,
+   w = 9.2 so the curve has settled by t = 1. Used wherever the page eases
+   a control, so every transition starts fast and settles without a tail. */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root { --ease: linear(0, 0.0435, 0.1411, 0.259, 0.3782, 0.4888, 0.5862, 0.6691, 0.7381, 0.7944, 0.8397, 0.8757, 0.9041, 0.9264, 0.9437, 0.9571, 0.9674, 0.9753, 0.9813, 0.9859, 0.9894, 0.992, 0.994, 0.9955, 0.9967, 0.9975, 0.9981, 0.9986, 1); }
+}
+
+/* ── 2. response: feedback on press, not on release ───────── */
+.btn, .hud__runs button, .mast__nav a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.btn {
+  transition: background-color .25s var(--ease), border-color .25s var(--ease), color .25s var(--ease), transform .45s var(--ease);
+}
+.hud__runs button {
+  transition: background-color .2s, color .2s, border-color .2s, transform .45s var(--ease);
+}
+.btn:active, .hud__runs button:active { transform: scale(.97); transition-duration: .25s, .25s, .25s, .08s; }
+@media (prefers-reduced-motion: reduce) {
+  .btn:active, .hud__runs button:active { transform: none; }
+}
+
+/* ── 3. materials: the masthead is a translucent layer ──────
+   Content scrolls under it. The hard 1px divider is replaced by a short
+   fade where the layer meets content (a scroll-edge effect), and the nav
+   text is lifted a step so it stays legible over what moves beneath. */
+.mast {
+  background: rgba(11, 11, 10, .62);
+  backdrop-filter: blur(20px) saturate(140%); -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border-bottom-color: transparent;
+  box-shadow: inset 0 1px 0 rgba(233, 230, 222, .07);   /* light catching the top edge */
+}
+.mast::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 18px; pointer-events: none;
+  background: linear-gradient(rgba(11, 11, 10, .5), transparent);
+}
+.mast__nav a { color: var(--ink-2); }
+.mast__nav a:hover, .mast__nav a.is-here { color: var(--ink); }
+@media (prefers-reduced-transparency: reduce) {
+  .mast { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom-color: var(--hair); }
+  .mast::before { display: none; }
+}
+@media (prefers-contrast: more) {
+  .mast { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom-color: var(--ink-3); }
+  .mast::before { display: none; }
+  .mast__nav a { color: var(--ink); }
+}
+
+/* ── 4. type: tracking follows size ─────────────────────────
+   Display type tightens as it grows; labels and small mono keep their
+   positive tracking (site.css); body stays at 0. */
+@media (min-width: 1600px) {
+  .display, .hero .display { letter-spacing: -.026em; }
+}
