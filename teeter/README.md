@@ -18,7 +18,7 @@ Nothing here is drawn by eye or typed by hand:
 
 | Figure or value | From |
 | --- | --- |
-| The gyroscope symbol, the stencil wordmark, every logo file | `tools/build_brand.py`, pure geometry |
+| The broken-T symbol, the stencil wordmark, every logo file | `tools/build_brand.py`, pure geometry |
 | The 3D replay in the opening: torso pose, leg bodies and feet per control step | `media/sim.json`, captured by `media/capture_sim.py` |
 | Measured tilt, nominal against the smallest failing push | `media/sim.json`, captured by `media/capture_sim.py` |
 | Where the budget went, sample efficiency, coverage, reduction, failure modes | `assets/data/campaign.json` |

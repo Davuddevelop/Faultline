@@ -1,6 +1,6 @@
 ---
 name: teeter-brand
-description: Teeter's identity and voice — the gyroscope symbol and machined stencil wordmark, the graphite and vellum tone scale with no colour, failure shown only by hatching at 35°, Archivo and B612 Mono, ISO 128 drawing conventions, the generated-figure pipeline behind teeter/, and the copy rules. Use when designing, building or reviewing anything branded Teeter (the site in teeter/, the identity standard at teeter/brand/, a deck, a figure, a social card, a report cover) or when a page or document still says Faultline.
+description: Teeter's identity and voice — the broken-T symbol and machined stencil wordmark, the graphite and vellum tone scale with no colour, failure shown only by hatching at 35°, Archivo and B612 Mono, ISO 128 drawing conventions, the generated-figure pipeline behind teeter/, and the copy rules. Use when designing, building or reviewing anything branded Teeter (the site in teeter/, the identity standard at teeter/brand/, a deck, a figure, a social card, a report cover) or when a page or document still says Faultline.
 metadata:
   origin: written for this repo
 ---
@@ -27,11 +27,10 @@ symbol beside it. Both are pure geometry in `tools/build_brand.py`; **never
 edit an SVG in `teeter/brand/` by hand**, change the builder and run
 `python3 tools/build_brand.py`.
 
-- **Symbol: the gyroscope.** A needle tapering to a point at each end, tipped
-  12° off vertical, inside an elliptical gimbal ring tilted −24°. The needle
-  passes in front of the ring at the bottom and behind it at the top. It is the
-  sensor a robot balances by. Two masks make the weave, so every inline copy
-  needs its own `uid` (`mark_b(uid)`, `lockup(uid)`).
+- **Symbol: the broken T (rev C, 2026-12-05).** A T in three pieces: the crossbar,
+  a fragment split from its right end, and the stem broken free. Every cut and
+  slanted edge is exactly 45°; the bar sits level. Geometry is `T_PIECES` in
+  `tools/build_brand.py`. Never close the cuts, stretch, outline or rotate it.
 - **Wordmark: machined stencil.** TEETER drawn from rectangles on a cap height
   of 100: stroke 16, stencil cut 6 between every bar and its stem, tracking 26.
   The R's bowl has a rounded end; its leg is detached.
@@ -40,17 +39,17 @@ edit an SVG in `teeter/brand/` by hand**, change the builder and run
 
 | Asset | Use |
 | --- | --- |
-| `teeter-lockup.svg` | the primary logo: gyroscope beside the wordmark |
+| `teeter-lockup.svg` | the primary logo: broken T beside the wordmark |
 | `teeter-wordmark.svg` | the wordmark alone, for wide formats |
-| `teeter-mark.svg` | the gyroscope alone: avatars, app icons, merchandise |
-| `favicon.svg` | the gyroscope on a graphite rounded square |
-| `teeter-lockup-stacked.svg` | gyroscope centred over the wordmark |
-| `teeter-mark-construction.svg` | the gyroscope dimensioned |
+| `teeter-mark.svg` | the broken T alone: avatars, app icons, merchandise |
+| `favicon.svg` | the broken T on a graphite rounded square |
+| `teeter-lockup-stacked.svg` | broken T centred over the wordmark |
+| `teeter-mark-construction.svg` | the broken T dimensioned |
 | `rev-a-block-construction.svg` | the withdrawn revision-A mark, kept for the record |
 
 Revision A's mark, a 7 × 10 block balanced on its corner at 34.99°, is
 withdrawn. Sheets TT-001 to TT-003 of the identity standard document the
-gyroscope: its construction, clear space (a quarter of its box), smallest sizes,
+broken T: its construction, clear space (a quarter of its box), smallest sizes,
 the four ways it must never be drawn (level, flat, outlined, turned), and the
 wordmark on its grid.
 
