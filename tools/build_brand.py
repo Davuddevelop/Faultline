@@ -710,31 +710,43 @@ NEEDLE = _spindle(47, 6.4, G_TIP)
 RING = _ring(37, 13.5, 7.0, 2.4, G_RING)
 
 
+# revision C: the broken T. Three pieces, every diagonal at 45 degrees,
+# traced from the founder's chosen sketch and snapped to exact angles. The
+# crossbar breaks along two parallel 45-degree cuts: a fragment has split off
+# its right end, and the stem has come away from the bar.
+T_BAR = [(400, 397), (492, 305), (866, 305), (978, 417), (892, 503), (786, 397)]
+T_FRAG = [(912, 305), (1140, 305), (1026, 419)]
+T_STEM = [(672, 432), (780, 432), (780, 610), (672, 718)]
+T_PIECES = (T_BAR, T_FRAG, T_STEM)
+T_X0, T_X1, T_Y0, T_Y1 = 400, 1140, 305, 718
+T_CX, T_CY = (T_X0 + T_X1) / 2, (T_Y0 + T_Y1) / 2
+T_W = T_X1 - T_X0
+# what the cuts close up into, drawn only to show what the mark must never be
+T_FILL_CUT = [[(866, 305), (912, 305), (1026, 419), (978, 417)], [(672, 397), (780, 397), (780, 432), (672, 432)]]
+
+
+def _tpath(pieces):
+    return " ".join("M" + " L".join(f"{f(x)},{f(y)}" for x, y in pc) + " Z" for pc in pieces)
+
+
+T_D = _tpath(T_PIECES)
+
+
 def mark_b(uid="g", fill="currentColor", box=32.0, fit=1.0, tip=None, weave=True, outline=False, turn=0.0):
-    """The gyroscope in a square box. uid keeps its two mask ids unique. The
-    keyword arguments exist to draw what the mark must never be (TT-002)."""
-    k = box / G_BOX * fit
-    h = G_BOX / 2
-    NEEDLE = _spindle(47, 6.4, G_TIP if tip is None else tip)
+    """The broken T, centred in a square box. uid is kept for callers; the
+    mark needs no ids. The keyword arguments exist to draw what the mark must
+    never be (TT-002): tip=0 closes the cuts, weave=False stretches it,
+    outline draws it as a line, turn rotates it."""
+    k = box * 0.94 * fit / T_W
+    sx = 1.0 if weave else 1.32
+    if sx != 1.0:
+        k = k / sx
+    t = (f'translate({f(box / 2)} {f(box / 2)}) rotate({f(turn)}) scale({f(k * sx)} {f(k)}) '
+         f'translate({f(-T_CX)} {f(-T_CY)})')
+    d = T_D if tip is None else _tpath(T_PIECES) + " " + _tpath(T_FILL_CUT)
     if outline:
-        sw = 1.4 / k
-        return (f'<g transform="translate({f(box / 2)} {f(box / 2)}) scale({f(k)}) rotate({f(turn)})">'
-                f'<path d="{RING}" fill="none" stroke="{fill}" stroke-width="{f(sw)}" fill-rule="evenodd"/>'
-                f'<path d="{NEEDLE}" fill="none" stroke="{fill}" stroke-width="{f(sw)}"/></g>')
-    if not weave:
-        return (f'<g transform="translate({f(box / 2)} {f(box / 2)}) scale({f(k)}) rotate({f(turn)})">'
-                f'<path d="{RING}" fill="{fill}" fill-rule="evenodd"/><path d="{NEEDLE}" fill="{fill}"/></g>')
-    m = (f'<mask id="gr-{uid}" maskUnits="userSpaceOnUse" x="{-h}" y="{-h}" width="{G_BOX}" height="{G_BOX}">'
-         f'<rect x="{-h}" y="{-h}" width="{G_BOX}" height="{G_BOX}" fill="#fff"/>'
-         f'<path d="{NEEDLE}" fill="#000" stroke="#000" stroke-width="5.5"/>'
-         f'<rect x="{-h}" y="{-h}" width="{G_BOX}" height="{h}" fill="#fff"/></mask>'
-         f'<mask id="gn-{uid}" maskUnits="userSpaceOnUse" x="{-h}" y="{-h}" width="{G_BOX}" height="{G_BOX}">'
-         f'<rect x="{-h}" y="{-h}" width="{G_BOX}" height="{G_BOX}" fill="#fff"/>'
-         f'<path d="{RING}" fill="#000" stroke="#000" stroke-width="5.5" fill-rule="evenodd"/>'
-         f'<rect x="{-h}" y="0" width="{G_BOX}" height="{h}" fill="#fff"/></mask>')
-    return (f'<g transform="translate({f(box / 2)} {f(box / 2)}) scale({f(k)}) rotate({f(turn)})"><defs>{m}</defs>'
-            f'<path d="{RING}" fill="{fill}" fill-rule="evenodd" mask="url(#gr-{uid})"/>'
-            f'<path d="{NEEDLE}" fill="{fill}" mask="url(#gn-{uid})"/></g>')
+        return f'<path transform="{t}" d="{d}" fill="none" stroke="{fill}" stroke-width="{f(1.3 / k)}" stroke-linejoin="miter"/>'
+    return f'<path transform="{t}" d="{d}" fill="{fill}"/>'
 
 
 # the wordmark, on a cap height of 100: stroke, stencil cut, tracking
@@ -849,30 +861,40 @@ def wordmark_construction_b(k=1.25, mx=70.0, my=40.0):
 
 
 def gyro_construction(uid="gc", W=600, H=420):
-    """The gyroscope drawn large and dimensioned: the vertical it has left, the
-    angle it is tipped by, the ring's axes. The needle sits in a group a page
-    can set precessing."""
-    k = 3.3
-    cx, cy = W / 2 - 20, H / 2
-    T = lambda d: f'transform="translate({f(cx)} {f(cy)}) scale({f(k)})"'
+    """The broken T drawn large and dimensioned: the 45-degree cuts, the level
+    line the bar sits on, and the fragment in a group a page can set falling
+    back into place (the brand page's 'Tip it again')."""
+    k = 0.62
+    ox, oy = W / 2 - T_CX * k - 10, H / 2 - T_CY * k + 6
+    P = lambda x, y: (ox + x * k, oy + y * k)
+    pp = lambda pc: "M" + " L".join(f"{f(P(x, y)[0])},{f(P(x, y)[1])}" for x, y in pc) + " Z"
     o = ['<defs><marker id="ah" viewBox="0 0 10 6" refX="9.5" refY="3" markerWidth="9" markerHeight="5.4" '
          'orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L10,3 L0,6 Z" class="ahf"/></marker></defs>']
-    o.append(f'<line class="ph" x1="{f(cx)}" y1="{f(cy - 190)}" x2="{f(cx)}" y2="{f(cy + 190)}"/>')
-    ra, rb = _turn(46, 0, G_RING), _turn(0, 17, G_RING)
-    o.append(f'<line class="n" x1="{f(cx - ra[0] * k)}" y1="{f(cy - ra[1] * k)}" x2="{f(cx + ra[0] * k)}" y2="{f(cy + ra[1] * k)}" stroke-dasharray="2 4"/>')
-    o.append(f'<path class="k" {T(0)} d="{RING}" fill-rule="evenodd" style="stroke-width:{f(1.6 / k)}"/>')
-    o.append(f'<g class="tip" style="transform-origin:{f(cx)}px {f(cy)}px">'
-             f'<path class="k gyro-needle" {T(0)} d="{NEEDLE}" style="stroke-width:{f(1.6 / k)}"/>'
-             f'<line class="n" x1="{f(cx)}" y1="{f(cy)}" x2="{f(cx + _turn(0, -60, G_TIP)[0] * k)}" y2="{f(cy + _turn(0, -60, G_TIP)[1] * k)}"/></g>')
-    o.append(f'<circle class="cg" cx="{f(cx)}" cy="{f(cy)}" r="5"/>')
-    R = 172
-    e = (cx + R * math.sin(G_TIP), cy - R * math.cos(G_TIP))
-    dim = [f'<path class="n" d="M{f(cx)},{f(cy - R)} A{R},{R} 0 0 1 {f(e[0])},{f(e[1])}" marker-start="url(#ah)" marker-end="url(#ah)"/>',
-           f'<text class="dim" x="{f(cx + 26)}" y="{f(cy - R - 8)}">{math.degrees(G_TIP):g}°</text>',
-           f'<text class="lab" x="{f(cx + 14)}" y="{f(cy + 196)}" >vertical</text>',
-           f'<text class="lab" x="{f(cx + ra[0] * k + 8)}" y="{f(cy + ra[1] * k + 4)}">gimbal ring</text>']
+    # the level line along the top of the bar, and the 45-degree cut lines extended
+    a, b = P(T_X0 - 60, 305), P(T_X1 + 60, 305)
+    o.append(f'<line class="ph" x1="{f(a[0])}" y1="{f(a[1])}" x2="{f(b[0])}" y2="{f(b[1])}"/>')
+    for (x0, y0, sx) in ((866, 305, 1), (912, 305, 1), (780, 610, -1)):
+        c, e = P(x0 - 70 * sx, y0 - 70), P(x0 + 190 * sx, y0 + 190)
+        o.append(f'<line class="n" x1="{f(c[0])}" y1="{f(c[1])}" x2="{f(e[0])}" y2="{f(e[1])}" stroke-dasharray="2 4"/>')
+    o.append(f'<path class="k" d="{pp(T_BAR)}"/><path class="k" d="{pp(T_STEM)}"/>')
+    piv = P(1026, 419)
+    o.append(f'<g class="tip" style="transform-origin:{f(piv[0])}px {f(piv[1])}px"><path class="k" d="{pp(T_FRAG)}"/></g>')
+    o.append(f'<circle class="cg" cx="{f(piv[0])}" cy="{f(piv[1])}" r="4"/>')
+    # 45 degree angle at the bar's left end
+    v = P(400, 397); R = 46
+    arc = (f'<path class="n" d="M{f(v[0] + R)},{f(v[1])} A{R},{R} 0 0 0 {f(v[0] + R * 0.7071)},{f(v[1] - R * 0.7071)}" '
+           f'marker-start="url(#ah)" marker-end="url(#ah)"/>')
+    g1, g2 = P(889, 305), P(1050, 470)
+    dim = [arc,
+           f'<text class="dim" x="{f(v[0] + R + 8)}" y="{f(v[1] - 10)}">45°</text>',
+           f'<text class="lab" x="{f(a[0])}" y="{f(a[1] - 10)}">level</text>',
+           f'<text class="lab" x="{f(g2[0] + 6)}" y="{f(g2[1] + 12)}">the cut</text>',
+           f'<text class="lab" x="{f(P(790, 700)[0] + 8)}" y="{f(P(790, 700)[1])}">stem, broken free</text>']
     o.append('<g class="dimA">' + "".join(dim) + "</g>")
     return "".join(o)
+
+
+mark_construction = gyro_construction
 
 
 def write(name, text):
@@ -884,12 +906,12 @@ def main():
     OUT.mkdir(exist_ok=True)
     files = []
 
-    # revision B: the wordmark, with the teeter-totter T as the symbol
+    # revision C: the wordmark, with the broken T as the symbol
     mw, mh = MARK_W, MARK_H                      # the revision-A block, still drawn on TT-001..TT-003
     ox, oy = MARK_OX, MARK_OY
-    desc = "A gyroscope: a needle tipped off vertical and a gimbal ring around it."
+    desc = "A T breaking along two 45-degree cuts: a fragment split from the bar, the stem broken free."
     files.append(write("teeter-mark.svg", svg("0 0 32 32", mark_b("f"), "Teeter", desc)))
-    fb = '<rect width="32" height="32" rx="7" fill="#0B0B0A"/>' + mark_b("fav", "#E9E6DE", fit=.92)
+    fb = '<rect width="32" height="32" rx="7" fill="#0B0B0A"/>' + mark_b("fav", "#E9E6DE", fit=.9)
     files.append(write("favicon.svg", svg("0 0 32 32", fb, "Teeter")))
     ww, wh, word = word_b()
     files.append(write("teeter-wordmark.svg", svg(f"0 0 {f(ww)} {f(wh)}", word, "Teeter")))
@@ -925,7 +947,7 @@ def main():
         "favicons": (f'<span style="width:64px">{Fv("fv1")}</span>'
                      f'<span style="width:32px">{Fv("fv2")}</span>'
                      f'<span style="width:16px">{Fv("fv3")}</span>'),
-        "construction": f'<svg class="draw" viewBox="0 0 {cw} {ch}" role="img" aria-label="Construction of the symbol: a needle tipped 12 degrees off vertical inside a gimbal ring tilted the other way, with the vertical it has left.">{gyro_construction("bk")}</svg>',
+        "construction": f'<svg class="draw" viewBox="0 0 {cw} {ch}" role="img" aria-label="Construction of the symbol: a T in three pieces, every cut at 45 degrees, the bar on a level line, the fragment free to fall back into place.">{gyro_construction("bk")}</svg>',
         "clearspace": clearspace_b(),
         "dont-angle": inline("0 0 32 32", mark_b("d1", tip=0.0)),
         "dont-ground": inline("0 0 32 32", mark_b("d2", weave=False)),
@@ -954,7 +976,7 @@ def main():
         "corners": {k: [round(v, 6) for v in pt] for k, pt in
                     zip(("pivot", "left", "top", "right"), (PIVOT, LEFT, TOP, RIGHT))},
         "centroid": [0.0, round(DIAG / 2, 6)],
-        "logo_rev_b": {"needle_off_vertical_deg": math.degrees(G_TIP), "ring_tilt_deg": math.degrees(G_RING),
+        "logo_rev_c": {"symbol": "broken T", "cut_angle_deg": 45, "pieces": [list(map(list, pc)) for pc in T_PIECES],
                        "wordmark": {"stroke": W_S, "stencil_gap": W_G, "tracking": W_TRACK, "width_at_cap_10": round(ww, 4)}},
         "files": files,
     }
